@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop en vivo: host</title>
+<link rel="icon" href="/icono.svg">
+<link rel="preload" href="/fuentes/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/host.css">
+</head>
+<body>
+<header class="cabeza">
+  <h1><span id="logo"></span>Stop en vivo</h1>
+  <p id="ronda"></p>
+  <nav class="ajustes" aria-label="Ajustes">
+    <button class="llave" data-ajuste="efectos">Efectos</button>
+    <button class="llave" data-ajuste="voz">Voz</button>
+    <button class="llave" data-ajuste="musica">Música</button>
+    <button class="llave suelta" id="pantalla">Pantalla completa</button>
+    <button class="llave suelta" id="reiniciar">Reiniciar todo</button>
+  </nav>
+  <div id="luces"></div>
+</header>
+
+<main id="sala" class="sala" hidden>
+  <section class="invita" aria-labelledby="t-invita">
+    <h2 id="t-invita">Entra a jugar</h2>
+    <img id="qr" alt="Código QR para entrar al juego">
+    <p class="direccion" id="direccion"></p>
+    <div class="redes" id="redes" role="group" aria-label="Red por la que entran"></div>
+    <button class="copiar" id="copiar" type="button">Copiar enlaces para el chat</button>
+    <p class="ayuda" id="ayuda-red"></p>
+  </section>
+
+  <section class="mesa" aria-labelledby="t-gente">
+    <canvas id="ruleta-sala" aria-hidden="true"></canvas>
+    <h2 id="t-gente"></h2>
+    <ul id="gente" class="gente"></ul>
+  </section>
+
+  <section class="reglas" aria-labelledby="t-reglas">
+    <h2 id="t-reglas">Columnas de la hoja</h2>
+    <div id="categorias" class="categorias" role="group" aria-labelledby="t-reglas"></div>
+    <form id="otra-columna" class="otra">
+      <label class="solo-lector" for="columna-propia">Otra columna</label>
+      <input id="columna-propia" maxlength="22" autocomplete="off" placeholder="Inventa otra columna">
+      <button class="boton">Agregar</button>
+    </form>
+    <div class="campo"><span id="l-rondas">Rondas</span><div class="opciones" role="radiogroup" aria-labelledby="l-rondas" id="rondas"></div></div>
+    <div class="campo"><span id="l-tiempo">Tiempo</span><div class="opciones" role="radiogroup" aria-labelledby="l-tiempo" id="tiempo"></div></div>
+    <div class="campo"><span id="l-gracia">Al cantar stop</span><div class="opciones" role="radiogroup" aria-labelledby="l-gracia" id="gracia"></div></div>
+    <div class="campo"><span id="l-letras">Letras</span><div class="opciones" role="radiogroup" aria-labelledby="l-letras" id="letras"></div></div>
+    <button id="empezar" class="boton principal grande">Empezar la partida</button>
+  </section>
+</main>
+
+<main id="escena" class="escena" hidden>
+  <section class="juego">
+    <p id="quien" class="quien" role="status"></p>
+    <div class="centro">
+      <canvas id="ruleta" aria-hidden="true"></canvas>
+      <div id="letra" class="letra rayos"></div>
+      <div id="reloj" role="timer" aria-label="Tiempo que queda"></div>
+    </div>
+  </section>
+  <aside class="avance" aria-labelledby="t-avance">
+    <h2 id="t-avance"></h2>
+    <ul id="avance"></ul>
+  </aside>
+  <ol id="abecedario" class="abecedario" aria-label="Letras de la ruleta"></ol>
+  <footer class="pie">
+    <button id="parar-letra" class="freno"><span>STOP</span></button>
+    <button id="parar" class="boton principal grande">Parar la ronda</button>
+    <button id="cambiar-letra" class="boton">Cambiar la letra</button>
+    <p id="pie-ayuda"></p>
+  </footer>
+</main>
+
+<main id="revision" class="revision" hidden>
+  <div class="titulo"><span id="ficha-revision"></span><h2 id="t-revision"></h2><p id="ayuda-revision"></p></div>
+  <div class="hoja" id="tabla" tabindex="0" aria-label="Respuestas de la ronda"></div>
+  <footer class="pie">
+    <button id="siguiente" class="boton principal grande"></button>
+    <button id="anterior" class="boton">Columna anterior</button>
+    <p>Toca una respuesta de la columna abierta para corregir sus puntos.</p>
+  </footer>
+</main>
+
+<main id="puntos" class="revision" hidden>
+  <div class="titulo"><h2 id="t-puntos"></h2></div>
+  <div class="hoja" id="posiciones" tabindex="0" aria-label="Tabla de posiciones"></div>
+  <footer class="pie">
+    <button id="seguir" class="boton principal grande"></button>
+    <button id="volver" class="boton">Volver a la revisión</button>
+    <button id="terminar" class="boton">Terminar la partida</button>
+  </footer>
+</main>
+
+<main id="final" class="final" hidden>
+  <h2 id="t-final"></h2>
+  <div id="podio" class="rayos"></div>
+  <ol id="resto" class="resto" start="4"></ol>
+  <footer class="pie">
+    <button id="nueva" class="boton principal grande">Nueva partida</button>
+    <button id="otra" class="boton">Una ronda más</button>
+  </footer>
+</main>
+
+<div id="frenazo" class="frenazo" role="alert" hidden></div>
+<dialog id="dialogo"><form method="dialog" id="dialogo-cuerpo"></form></dialog>
+<p id="banda" class="corte" role="alert" hidden></p>
+<p id="corte" class="corte" role="status" hidden>Se perdió la conexión con el juego. Reintentando…</p>
+<script type="module" src="/host.js"></script>
+</body>
+</html>
