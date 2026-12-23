@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#04211a">
+<title>Stop en vivo</title>
+<link rel="icon" href="/icono.svg">
+<link rel="preload" href="/fuentes/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/jugador.css">
+</head>
+<body>
+<main id="entrada" class="entrada" hidden>
+  <div id="luces-entrada"></div>
+  <div id="titular" class="titular rayos"></div>
+  <h1>Una letra, una hoja y contra el reloj</h1>
+  <form id="formulario">
+    <label for="nombre">¿Cómo te llamas?</label>
+    <input id="nombre" name="nombre" maxlength="18" autocomplete="name" autocapitalize="words" enterkeyhint="go" required>
+    <button class="boton principal grande">Entrar a jugar</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+</main>
+
+<main id="mesa" class="mesa" hidden>
+  <header class="cabeza">
+    <strong id="yo"></strong><span id="ronda"></span>
+    <button id="sonido" class="llave">Sonido</button>
+    <div id="luces"></div>
+  </header>
+
+  <section id="sala" class="centro">
+    <h2>Tu hoja está lista</h2>
+    <p id="sala-gente"></p>
+    <div class="papel">
+      <ul id="sala-columnas" class="columnas" aria-label="Columnas de la hoja"></ul>
+      <ol class="pasos">
+        <li>Alguien frena la ruleta y sale una letra.</li>
+        <li>Llena cada columna con una palabra que empiece por esa letra.</li>
+        <li>Si acabas de primero, canta stop.</li>
+      </ol>
+    </div>
+    <p class="espera">El host está por empezar.</p>
+  </section>
+
+  <section id="turno" class="turno">
+    <p id="turno-texto" class="grande-texto" role="status"></p>
+    <div class="rueda">
+      <canvas id="ruleta" aria-hidden="true"></canvas>
+      <div id="letra" class="letra rayos"></div>
+    </div>
+    <button id="parar-letra" class="freno"><span>STOP</span></button>
+  </section>
+
+  <section id="escribir" class="escribir">
+    <div class="tablero">
+      <div class="tablero-letra" id="tablero-letra"></div>
+      <p id="tablero-texto" role="status"></p>
+      <div id="reloj" role="timer" aria-label="Tiempo que queda"></div>
+    </div>
+    <form id="hoja" class="lineas" autocomplete="off"></form>
+    <div class="cantar-zona">
+      <button id="cantar" class="freno" type="button"><span>STOP</span><small id="cantar-texto"></small></button>
+    </div>
+  </section>
+
+  <section id="revision" class="revision">
+    <div class="revision-titulo"><span id="revision-ficha"></span><h2 id="revision-columna"></h2><p id="revision-texto"></p></div>
+    <ul id="respuestas" class="respuestas"></ul>
+  </section>
+
+  <section id="puntos" class="puntos">
+    <h2 id="puntos-titulo"></h2>
+    <div id="mi-podio"></div>
+    <ol id="posiciones" class="posiciones"></ol>
+  </section>
+</main>
+
+<div id="frenazo" class="frenazo" role="alert" hidden></div>
+<p id="aviso" class="corte" role="alert" hidden></p>
+<p id="corte" class="corte" role="status" hidden>Se perdió la conexión. Reintentando…</p>
+<script type="module" src="/jugador.js"></script>
+</body>
+</html>
