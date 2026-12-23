@@ -1,0 +1,16 @@
+{
+  "name": "stop-en-vivo",
+  "version": "1.0.0",
+  "description": "Stop para jugar en la red de la casa o la oficina: una letra, una hoja y contra el reloj",
+  "author": "Juan Miguel León Gómez",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node servidor.js --abrir",
+    "test": "node --test"
+  }
+}
