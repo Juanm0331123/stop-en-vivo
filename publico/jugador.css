@@ -97,10 +97,13 @@ body { min-height: 100dvh; overflow-x: clip; }
 .respuestas .texto { max-width: 100%; font: 800 1.25rem/1.2 var(--numeros); overflow-wrap: anywhere; }
 .respuestas .de { color: #57604e; font-size: .92rem; }
 .no-vale { min-height: 2.9rem; padding: 0 .4rem; border-radius: .5rem; box-shadow: inset 0 0 0 1.5px #b39a63; font-size: .95rem; font-weight: 700; line-height: 1.1; }
+.respuestas a.no-vale { display: grid; place-items: center; color: inherit; text-decoration: none; }
 .no-vale:active { transform: scale(.96); }
 .no-vale[aria-pressed='true'] { background: linear-gradient(#dc333c, #9d1019); box-shadow: inset 0 0 0 1.5px #6d0a10; color: #fff; }
-.no-vale small { display: block; font-size: .78rem; font-weight: 650; }
 .no-vale:focus-visible { outline-color: var(--azul); outline-offset: 1px; }
+.pasar { position: sticky; bottom: calc(-1.4rem - env(safe-area-inset-bottom)); z-index: 2; display: flex; gap: .7rem; width: min(100%, 64rem); margin: .8rem auto calc(-1.4rem - env(safe-area-inset-bottom)); padding: .7rem 0 calc(.9rem + env(safe-area-inset-bottom)); background: #06261c; box-shadow: 0 -.8rem 1rem -.4rem #06261c, -1rem 0 #06261c, 1rem 0 #06261c; }
+.pasar .boton { min-height: 3.4rem; }
+.pasar .principal { flex: 1; }
 .tuya { font-size: .88rem; font-weight: 700; line-height: 1.15; text-align: center; }
 
 /* Puntos */

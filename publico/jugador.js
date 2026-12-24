@@ -1,4 +1,4 @@
-import { $, Aro, MOTIVOS, celebrar, el, ficha, lista, marcadores, miles, pedir, plural, podio, senal } from '/comun.js';
+import { $, Aro, MOTIVOS, celebrar, el, ficha, lista, marcadores, miles, pedir, podio, senal } from '/comun.js';
 import { Luces } from '/luces.js';
 import { Ruleta } from '/ruleta.js';
 import { Sonido } from '/sonido.js';
@@ -216,7 +216,8 @@ const pintores = {
     const mia = e.yo.columna;
     $('#revision-ficha').replaceChildren(fichaDe(e.letra));
     $('#revision-columna').textContent = `${e.columnas[e.columna]} con ${e.letra}`;
-    $('#revision-texto').textContent = !e.yo.juega ? 'Entras en la próxima ronda.' : mia?.texto ? `Tu respuesta: ${MOTIVOS[mia.motivo].toLowerCase()}, ${mia.puntos} puntos.` : 'Dejaste esta columna vacía: 0 puntos.';
+    const tuya = !e.yo.juega ? 'Entras en la próxima ronda.' : mia?.texto ? `Tu respuesta: ${MOTIVOS[mia.motivo].toLowerCase()}, ${mia.puntos} puntos.` : 'Dejaste esta columna vacía: 0 puntos.';
+    $('#revision-texto').textContent = e.yo.revisa ? 'Revisas tú: marca «No vale» en las que no cuentan y pasa a la siguiente columna.' : `Revisa ${e.revisa ?? 'el host'}. ${tuya}`;
     const color = marcadores(e.respuestas);
     const orden = [...e.respuestas].sort((a, b) => plano(a.texto).localeCompare(plano(b.texto), 'es') || a.nombre.localeCompare(b.nombre, 'es'));
     const foco = document.activeElement?.dataset?.de;
@@ -225,10 +226,14 @@ const pintores = {
       return el('li', { clase: f.yo ? 'mia' : '' },
         el('div', {}, el('span', { clase: `texto ${f.puntos ? (m != null ? 'resaltado' : '') : 'tachado'}`, 'data-m': m }, f.texto), el('span', { clase: 'de' }, f.yo ? 'Tu respuesta' : f.nombre)),
         el('span', { clase: 'moneda', 'data-p': f.puntos }, String(f.puntos)),
-        f.yo || !e.yo.juega ? el('span', { clase: 'tuya' }, f.votos ? plural(f.votos, 'en contra', 'en contra') : '')
-          : el('button', { clase: 'no-vale', type: 'button', 'data-de': f.id, 'aria-pressed': String(f.miVoto), 'aria-label': `No vale: ${f.texto}, de ${f.nombre}`, onclick: () => votar(f) }, 'No vale', f.votos > 0 && el('small', {}, plural(f.votos, 'voto', 'votos'))));
+        !e.yo.revisa ? el('a', { clase: 'no-vale', 'data-de': f.id, href: `https://www.google.com/search?q=${encodeURIComponent(`${f.texto} ${e.columnas[e.columna]}`)}`, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Buscar ${f.texto} en internet` }, 'Buscar')
+          : f.yo ? el('span', { clase: 'tuya' }, 'La revisa el host')
+          : el('button', { clase: 'no-vale', type: 'button', 'data-de': f.id, 'aria-pressed': String(f.anulada), 'aria-label': `No vale: ${f.texto}, de ${f.nombre}`, onclick: () => votar(f) }, 'No vale'));
     }) : [el('li', { clase: 'nadie' }, 'Nadie llenó esta columna.')]));
     if (foco) $(`[data-de="${foco}"]`)?.focus();
+    $('#pasar').hidden = !e.yo.revisa;
+    $('#anterior').hidden = e.columna === 0;
+    $('#siguiente').textContent = e.columna + 1 < e.columnas.length ? `Seguir con ${e.columnas[e.columna + 1]}` : 'Sumar los puntos';
     if (antes?.columna !== e.columna) $('#revision').scrollTop = 0;
   },
   puntos(antes) {
@@ -267,8 +272,13 @@ function pintar(antes) {
 }
 
 async function votar(f) {
-  try { await accion('votar', { columna: e.columna, id: f.id, anula: !f.miVoto }); } catch (error) { avisar(error.message); }
+  try { await accion('votar', { columna: e.columna, id: f.id, anula: !f.anulada }); } catch (error) { avisar(error.message); }
 }
+async function pasar(columna) {
+  try { await (columna < e.columnas.length ? accion('mirar', { columna }) : accion('cerrar')); } catch (error) { avisar(error.message); }
+}
+$('#siguiente').addEventListener('click', () => pasar(e.columna + 1));
+$('#anterior').addEventListener('click', () => pasar(e.columna - 1));
 
 function novedades(antes) {
   if (e.estado === 'stop' && antes?.estado === 'escribir') {
