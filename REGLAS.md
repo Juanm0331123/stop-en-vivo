@@ -37,10 +37,10 @@ Cantar stop no da puntos extra: la ventaja es dejar a los demás con la hoja a m
 
 ## La revisión
 
-1. El host abre las columnas una por una, y todos ven las respuestas en su pantalla.
-2. Cada persona marca **No vale** en las que le parezcan inventadas. Nadie vota por la suya.
-3. Una respuesta se anula cuando la rechaza más de la mitad de los demás. Si había una igual y solo queda una, esa pasa a valer 100.
-4. El host tiene la última palabra: toca una respuesta y le pone 0, 50 o 100.
+1. Revisa **quien frenó la ruleta** en esa ronda: abre las columnas una por una desde su hoja, y todos ven las respuestas en su pantalla.
+2. Los demás buscan en internet si una respuesta cuenta: el botón **Buscar** la abre en otra pestaña.
+3. Quien revisa marca **No vale** y la respuesta queda anulada. Si había una igual y solo queda una, esa pasa a valer 100.
+4. El host también pasa las columnas y tiene la última palabra: toca cualquier respuesta, incluida la de quien revisa, y le pone 0, 50 o 100.
 5. Mientras no empiece la ronda siguiente, se puede volver a la revisión y corregir.
 
 ## Final
