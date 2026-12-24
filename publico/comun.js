@@ -216,7 +216,7 @@ export function marcadores(filas) {
   return (f) => (f.grupo ? grupos.indexOf(f.grupo) % 5 : null);
 }
 
-export const MOTIVOS = { unica: 'Única', repetida: 'Repetida', vacia: 'Vacía', letra: 'Otra letra', anulada: 'Anulada por votos', host: 'Decidió el host' };
+export const MOTIVOS = { unica: 'Única', repetida: 'Repetida', vacia: 'Vacía', letra: 'Otra letra', anulada: 'Anulada', host: 'Decidió el host' };
 
 export function podio(posiciones) {
   const puestos = [1, 2, 3].map((n) => posiciones.filter((p) => p.puesto === n));

@@ -235,7 +235,7 @@ function respuesta(f, abierta, color) {
   const nota = el('span', { clase: abierta ? 'moneda' : 'nota', 'data-p': f.puntos }, String(f.puntos));
   if (!abierta) return el('div', { clase: 'resp', title: f.texto }, contenido, nota);
   return el('button', { clase: 'resp', type: 'button', title: `Corregir los puntos de ${f.nombre}`, onclick: () => corregir(f) },
-    contenido, f.votos > 0 && el('span', { clase: 'contra' }, `${f.votos} en contra`), nota);
+    contenido, nota);
 }
 
 function pintarRevision(antes) {
@@ -243,7 +243,7 @@ function pintarRevision(antes) {
   const abierta = e.columnas[e.columna];
   $('#ficha-revision').replaceChildren(fichaDe(e.letra));
   $('#t-revision').textContent = `${abierta} con ${e.letra}`;
-  $('#ayuda-revision').textContent = `Columna ${e.columna + 1} de ${e.columnas.length}. En su hoja, cada quien marca «No vale» en las dudosas.`;
+  $('#ayuda-revision').textContent = `Columna ${e.columna + 1} de ${e.columnas.length}. ${e.revisa ? `Revisa ${e.revisa}: marca «No vale» y pasa las columnas desde su hoja.` : 'Esta ronda la revisas tú.'}`;
   const foco = document.activeElement?.closest('#tabla') ? document.activeElement.title : null;
   const arriba = $('#tabla').scrollTop;
   const colores = e.tabla.map(marcadores);

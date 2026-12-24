@@ -86,6 +86,8 @@ const delJugador = {
   escribir: (j, d) => mesa.escribir(j, d.ronda, d.hoja),
   stop: (j, d) => mesa.cantarStop(j, d.ronda, d.hoja),
   votar: (j, d) => mesa.votar(j, d.columna, d.id, d.anula === true),
+  mirar: (j, d) => mesa.mirar(d.columna, j),
+  cerrar: (j) => mesa.cerrarRonda(j),
   salir: (j) => mesa.quitar(j.id),
 };
 const delHost = {

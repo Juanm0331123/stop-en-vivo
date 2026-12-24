@@ -201,8 +201,17 @@ export class Mesa {
     this.cambio();
   }
 
-  mirar(columna) {
+  // Revisa quien frenó la ruleta en esta ronda. El host siempre puede: llega sin jugador.
+  revisor() { return this.jugadores.get(this.turnoDe); }
+
+  exigirRevisor(jugador) {
+    const revisor = this.revisor();
+    exigir(!jugador || jugador === revisor, revisor ? `Esta ronda la revisa ${revisor.nombre}.` : 'Esta ronda la revisa el host.');
+  }
+
+  mirar(columna, jugador) {
     exigir(this.estado === 'revision', 'No hay respuestas en revisión.');
+    this.exigirRevisor(jugador);
     exigir(Number.isInteger(columna) && columna >= 0 && columna < this.columnas.length, 'Esa columna no existe.');
     this.columna = columna;
     this.cambio();
@@ -210,14 +219,11 @@ export class Mesa {
 
   votar(jugador, columna, autorId, anula) {
     exigir(this.estado === 'revision' && columna === this.columna, 'Esa columna ya se revisó.');
-    exigir(jugador.juega, 'Entras en la próxima ronda.');
+    this.exigirRevisor(jugador);
     const autor = this.jugadores.get(autorId);
     exigir(autor?.juega && autor.hoja[columna], 'Esa respuesta no existe.');
-    exigir(autor !== jugador, 'Tu propia respuesta la revisan los demás.');
-    const votos = ((this.votos[columna] ??= {})[autorId] ??= []);
-    const ya = votos.indexOf(jugador.id);
-    if (anula && ya < 0) votos.push(jugador.id);
-    if (!anula && ya >= 0) votos.splice(ya, 1);
+    exigir(autor !== jugador, 'Tu propia respuesta la revisa el host.');
+    (this.votos[columna] ??= {})[autorId] = anula ? [jugador.id] : [];
     this.cambio();
   }
 
@@ -237,13 +243,12 @@ export class Mesa {
     const filas = gente.map((j) => {
       const texto = j.hoja[columna] ?? '';
       const fallo = this.fallos[columna]?.[j.id];
-      const votos = (this.votos[columna]?.[j.id] ?? []).filter((id) => this.jugadores.get(id)?.juega).length;
-      const electores = gente.filter((x) => x !== j && x.conexiones > 0).length;
+      const anulada = Boolean(this.votos[columna]?.[j.id]?.includes(this.turnoDe));
       let motivo = null;
       if (!texto) motivo = 'vacia';
       else if (!empiezaCon(texto, this.letra)) motivo = 'letra';
-      else if (votos * 2 > electores) motivo = 'anulada';
-      return { id: j.id, nombre: j.nombre, texto, clave: claveDe(texto), votos, fallo, motivo, vale: fallo === undefined ? !motivo : fallo > 0 };
+      else if (anulada) motivo = 'anulada';
+      return { id: j.id, nombre: j.nombre, texto, clave: claveDe(texto), anulada, fallo, motivo, vale: fallo === undefined ? !motivo : fallo > 0 };
     });
     const veces = new Map();
     for (const f of filas) if (f.vale && f.clave) veces.set(f.clave, (veces.get(f.clave) ?? 0) + 1);
@@ -258,8 +263,9 @@ export class Mesa {
     return this.columnas.slice(0, hasta + 1).map((_, c) => this.calificar(c));
   }
 
-  cerrarRonda() {
+  cerrarRonda(jugador) {
     exigir(this.estado === 'revision', 'Primero hay que revisar las respuestas.');
+    this.exigirRevisor(jugador);
     const tabla = this.tabla();
     for (const j of this.jugadores.values()) {
       j.rondas[this.ronda - 1] = j.juega ? suma(tabla.map((filas) => filas.find((f) => f.id === j.id).puntos)) : 0;
@@ -324,6 +330,7 @@ export class Mesa {
       estado: this.estado, ronda: this.ronda, rondas: this.rondas, columnas: this.columnas, columna: this.columna, letra: this.letra,
       tiempo: this.tiempo, gracia: this.gracia, enGracia: this.enGracia, corte: this.corte, usadas: this.usadas, bolsa: bolsa(this.dificiles),
       turno: this.estado === 'turno' ? this.jugadores.get(this.turnoDe)?.nombre ?? null : null,
+      revisa: this.estado === 'revision' ? this.revisor()?.nombre ?? null : null,
       quedan: this.hasta ? Math.max(0, this.hasta - Date.now()) : null,
       frenada: this.estado === 'letra' ? Math.max(0, this.hasta - Date.now() - Math.max(0, this.pausas.letra - FRENADA)) : 0,
     };
@@ -346,10 +353,10 @@ export class Mesa {
     return {
       ...this.comun(), personas: this.jugadores.size, posiciones,
       respuestas: estado !== 'revision' ? [] : this.calificar(this.columna).filter((f) => f.texto).map(({ fallo, ...f }) => ({
-        ...f, yo: f.id === jugador.id, miVoto: Boolean(this.votos[this.columna]?.[f.id]?.includes(jugador.id)),
+        ...f, yo: f.id === jugador.id,
       })),
       yo: {
-        nombre: jugador.nombre, papel: [...this.jugadores.keys()].indexOf(jugador.id) % 5, juega: jugador.juega, hoja: jugador.hoja, turno: estado === 'turno' && this.turnoDe === jugador.id,
+        nombre: jugador.nombre, papel: [...this.jugadores.keys()].indexOf(jugador.id) % 5, juega: jugador.juega, hoja: jugador.hoja, turno: estado === 'turno' && this.turnoDe === jugador.id, revisa: estado === 'revision' && this.revisor() === jugador,
         puntos: suma(jugador.rondas),
         columna: estado === 'revision' && jugador.juega ? this.calificar(this.columna).find((f) => f.id === jugador.id) : null,
       },

@@ -130,7 +130,6 @@ main { min-height: 0; }
 .abierta .resp { gap: .5rem; padding: 0 .2rem; font: 750 min(1.22rem, 1.25vw)/1.2 var(--numeros); }
 .abierta .resp:hover { background: #fbeecb; }
 .abierta .resp:focus-visible { outline: 3px solid var(--azul); outline-offset: -3px; }
-.contra { flex: none; padding: .2em .6em; border-radius: 1em; background: #f7d3cf; color: #8c0f18; font: 700 .8rem var(--texto); white-space: nowrap; }
 .hoja thead .abierta { font: 850 1.25rem/1.1 var(--numeros); }
 .tapada { background: repeating-linear-gradient(45deg, #9c1a23 0 .5rem, #8a131b .5rem 1rem); border-color: #8a131b !important; }
 .vacia { color: #6f6a55; font: 600 .85rem var(--texto); }

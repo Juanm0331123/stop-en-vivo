@@ -136,9 +136,9 @@ tailscale funnel reset
 
 <p align="center"><img src="docs/hoja.png" alt="Hoja en el celular con la letra, el reloj y las columnas" width="300"></p>
 
-En la revisión, cada persona marca **No vale** en las respuestas dudosas y el host tiene la última palabra:
+En la revisión, quien frenó la ruleta pasa las columnas y marca **No vale**; los demás buscan en internet si la respuesta cuenta, y el host tiene la última palabra:
 
-![Tabla de la revisión con una columna abierta, votos y puntos](docs/revision.png)
+![Tabla de la revisión con una columna abierta y sus puntos](docs/revision.png)
 
 Las reglas completas están en [REGLAS.md](REGLAS.md).
 

@@ -172,24 +172,39 @@ test('cuenta 100 por única, 50 por repetida y 0 por vacía o con otra letra', (
   assert.deepEqual(puntos(mesa, 1), [50, 100, 50, 0, 100]);
 });
 
-test('una respuesta se anula cuando más de la mitad de los demás vota en contra', () => {
-  const [mesa, ana, beto, caro, dani, eva] = revisando('P', ['Animal', 'Cosa'], { Ana: ['Pin', ''], Beto: ['Pin', ''], Caro: ['Pato', ''], Dani: ['Puma', ''], Eva: ['', ''] });
+test('solo quien frenó la ruleta anula respuestas y pasa las columnas', () => {
+  const [mesa, ana, beto, caro] = revisando('P', ['Animal', 'Cosa'], { Ana: ['Pin', ''], Beto: ['Pin', ''], Caro: ['Pato', 'Pala'] });
+  mesa.turnoDe = caro.id;
+  assert.deepEqual([mesa.vistaJugador(caro).yo.revisa, mesa.vistaJugador(ana).yo.revisa, mesa.vistaHost().revisa], [true, false, 'Caro']);
+  falla(() => mesa.votar(beto, 0, ana.id, true), /la revisa Caro/);
+  falla(() => mesa.mirar(1, beto), /la revisa Caro/);
+  falla(() => mesa.cerrarRonda(beto), /la revisa Caro/);
   mesa.votar(caro, 0, ana.id, true);
   mesa.votar(caro, 0, ana.id, true);
-  mesa.votar(dani, 0, ana.id, true);
-  assert.deepEqual(puntos(mesa), [50, 50, 100, 100, 0]);
-  mesa.votar(eva, 0, ana.id, true);
-  assert.deepEqual(motivos(mesa).slice(0, 2), ['anulada', 'unica']);
-  assert.deepEqual(puntos(mesa), [0, 100, 100, 100, 0]);
-  mesa.votar(eva, 0, ana.id, false);
-  assert.equal(puntos(mesa)[0], 50);
-  falla(() => mesa.votar(ana, 0, ana.id, true), /los demás/);
-  falla(() => mesa.votar(ana, 0, eva.id, true), /no existe/);
-  falla(() => mesa.votar(ana, 1, beto.id, true), /ya se revisó/);
-  // Quien se desconecta no cuenta para la mayoría.
-  dani.conexiones = 0;
-  eva.conexiones = 0;
-  assert.equal(motivos(mesa)[0], 'anulada');
+  // Un solo voto anula, y la repetida que queda sola pasa a única.
+  assert.deepEqual(motivos(mesa), ['anulada', 'unica', 'unica']);
+  assert.deepEqual(puntos(mesa), [0, 100, 100]);
+  mesa.votar(caro, 0, ana.id, false);
+  assert.deepEqual(puntos(mesa), [50, 50, 100]);
+  falla(() => mesa.votar(caro, 0, caro.id, true), /la revisa el host/);
+  falla(() => mesa.votar(caro, 1, ana.id, true), /ya se revisó/);
+  mesa.mirar(1, caro);
+  falla(() => mesa.votar(caro, 1, ana.id, true), /no existe/);
+  mesa.mirar(0);
+  mesa.mirar(1, caro);
+  mesa.cerrarRonda(caro);
+  assert.equal(mesa.estado, 'puntos');
+});
+
+test('si quien revisa sale de la mesa, sigue el host', () => {
+  const [mesa, ana, beto] = revisando('P', ['Animal', 'Cosa'], { Ana: ['Pin', ''], Beto: ['Pato', ''] });
+  mesa.turnoDe = ana.id;
+  mesa.quitar(ana.id);
+  assert.equal(mesa.vistaHost().revisa, null);
+  falla(() => mesa.mirar(1, beto), /la revisa el host/);
+  mesa.mirar(1);
+  mesa.cerrarRonda();
+  assert.equal(mesa.estado, 'puntos');
 });
 
 test('el host tiene la última palabra', () => {
@@ -227,7 +242,7 @@ test('quien llega en la revisión espera la ronda siguiente', () => {
   const caro = mesa.entrar('Caro');
   assert.equal(caro.juega, false);
   assert.equal(mesa.calificar(0).length, 2);
-  falla(() => mesa.votar(caro, 0, mesa.jugando()[0].id, true), /próxima ronda/);
+  falla(() => mesa.votar(caro, 0, mesa.jugando()[0].id, true), /la revisa/);
   mesa.cerrarRonda();
   assert.equal(mesa.posiciones().find((p) => p.nombre === 'Caro').puntos, 0);
   mesa.seguir();
