@@ -1,0 +1,13 @@
+# Despliegue en Render: New > Blueprint y elige este repositorio.
+# Render pide STOP_CLAVE_HOST al crearlo: es la clave para abrir /host.
+services:
+  - type: web
+    name: stop-en-vivo
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node servidor.js
+    healthCheckPath: /
+    envVars:
+      - key: STOP_CLAVE_HOST
+        sync: false
